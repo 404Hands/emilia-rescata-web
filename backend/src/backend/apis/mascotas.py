@@ -84,11 +84,11 @@ def obtener_mascota(mascota_id: MascotaId, service: ServiceDep) -> Mascota:
     "",
     response_model=Mascota,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(verificar_sesion)],
     summary="Registrar mascota con sus fotos",
 )
 def crear_mascota(
     service: ServiceDep,
+    sesion: Annotated[tuple[str, int], Depends(verificar_sesion)],
     datos: Annotated[FichaJSON, Form(description="Ficha de la mascota en formato JSON")],
     foto_principal: Annotated[UploadFile, File()],
     foto_extra_1: Annotated[UploadFile | None, File()] = None,
@@ -109,7 +109,7 @@ def crear_mascota(
         if archivo is not None:
             fotos[posicion] = leer_foto(archivo, f"Foto adicional {posicion}")
 
-    return service.crear(ficha, fotos)
+    return service.crear(ficha, fotos, sesion[1])
 
 
 @router.put(

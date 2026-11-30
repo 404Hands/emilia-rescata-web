@@ -44,4 +44,5 @@ class Mascota(MascotaBase):
     """Ficha registrada con su identificador y las rutas de sus fotos."""
 
     id: int = Field(gt=0)
+    publicadoPorId: int | None = None
     fotos: dict[int, str] = Field(default_factory=dict)

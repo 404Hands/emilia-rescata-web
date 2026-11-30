@@ -32,6 +32,7 @@ class IngresoDatos(BaseModel):
 class Ingreso(BaseModel):
     ingreso_id: int = Field(gt=0)
     productoId: ProductoId
+    usuarioId: int | None = None
     cantidad: float
     unidad: UnidadIngreso
 

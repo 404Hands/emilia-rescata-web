@@ -29,9 +29,18 @@ class MascotaService:
             raise MascotaNotFoundError(mascota_id)
         return mascota
 
-    def crear(self, datos: MascotaCreate, fotos: dict[int, FotoMascota]) -> Mascota:
+    def crear(
+        self,
+        datos: MascotaCreate,
+        fotos: dict[int, FotoMascota],
+        publicado_por_id: int | None = None,
+    ) -> Mascota:
         with self._lock:
-            return self._repository.add(datos, fotos)
+            return self._repository.add(datos, fotos, publicado_por_id)
+
+    def existe(self, mascota_id: int) -> bool:
+        with self._lock:
+            return self._repository.existe(mascota_id)
 
     def obtener_foto(self, mascota_id: int, posicion: int) -> FotoMascota:
         with self._lock:

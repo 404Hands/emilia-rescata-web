@@ -72,13 +72,17 @@ class RecursoRepository:
             cursor.execute("UPDATE dbo.Productos SET consumos = consumos + 1 WHERE id = ?", clave)
             return self._productos(cursor)[clave]
 
-    def crear_ingreso(self, datos: IngresoDatos) -> ProductoConIngreso:
+    def crear_ingreso(
+        self,
+        datos: IngresoDatos,
+        usuario_id: int | None = None,
+    ) -> ProductoConIngreso:
         with conectar() as cursor:
             self._productos(cursor, escritura=True)
             cursor.execute(
-                """INSERT INTO dbo.Ingresos (productoId, cantidad, unidad)
-                   OUTPUT INSERTED.ingreso_id VALUES (?, ?, ?)""",
-                datos.productoId, datos.cantidad, datos.unidad,
+                """INSERT INTO dbo.Ingresos (productoId, usuarioId, cantidad, unidad)
+                   OUTPUT INSERTED.ingreso_id VALUES (?, ?, ?, ?)""",
+                datos.productoId, usuario_id, datos.cantidad, datos.unidad,
             )
             ingreso_id = cursor.fetchone()[0]
             producto = self._productos(cursor)[datos.productoId]
@@ -94,7 +98,8 @@ class RecursoRepository:
             if not cursor.rowcount:
                 raise IngresoNoEncontradoError("El ingreso solicitado no existe.")
             self._productos(cursor)
-            return nuevo
+            cursor.execute("SELECT * FROM dbo.Ingresos WHERE ingreso_id = ?", nuevo.ingreso_id)
+            return Ingreso(**filas(cursor)[0])
 
     def eliminar_ingreso(self, ingreso_id: int) -> None:
         with conectar() as cursor:

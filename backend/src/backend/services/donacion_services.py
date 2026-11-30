@@ -5,8 +5,8 @@ class DonacionServicio:
     def __init__(self):
         self.__repositorio = DonacionRepositorio()
 
-    def guardarDonacion(self, nueva: DonacionNueva):
-        return self.__repositorio.guardarDonacion(nueva)
+    def guardarDonacion(self, nueva: DonacionNueva, usuario_id: int | None = None):
+        return self.__repositorio.guardarDonacion(nueva, usuario_id)
 
     def mostrarDonaciones(self):
         return self.__repositorio.mostrarDonaciones()

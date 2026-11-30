@@ -1,4 +1,5 @@
 export interface SolicitudFormulario {
+  mascotaId: number | null;
   nombre: string;
   celular: string;
   distrito: string;

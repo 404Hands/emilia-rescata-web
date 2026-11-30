@@ -10,6 +10,7 @@ export interface SolicitudRegistrada extends SolicitudFormulario {
 }
 
 const solicitudVacia: SolicitudFormulario = {
+  mascotaId: null,
   nombre: '',
   celular: '',
   distrito: '',
@@ -31,6 +32,10 @@ export class SolicitudFormularioService {
 
   guardarPaso(datos: SolicitudFormulario): void {
     this.datos.set({ ...datos });
+  }
+
+  seleccionarMascota(mascotaId: number | null): void {
+    this.datos.update(datos => ({ ...datos, mascotaId }));
   }
 
   reiniciar(): void {

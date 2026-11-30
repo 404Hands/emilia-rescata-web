@@ -42,10 +42,16 @@ class RecursoService:
                     f"Ingresa un número entero de {producto.plural}."
                 )
 
-    def registrar_ingreso(self, producto_id: ProductoId, cantidad: float, unidad: UnidadIngreso) -> ProductoConIngreso:
+    def registrar_ingreso(
+        self,
+        producto_id: ProductoId,
+        cantidad: float,
+        unidad: UnidadIngreso,
+        usuario_id: int | None = None,
+    ) -> ProductoConIngreso:
         self._validar_ingreso(producto_id, cantidad, unidad)
         ingreso = IngresoDatos(productoId=producto_id, cantidad=cantidad, unidad=unidad)
-        return self._repository.crear_ingreso(ingreso)
+        return self._repository.crear_ingreso(ingreso, usuario_id)
 
     def listar_ingresos(self) -> list[Ingreso]:
         return self._repository.listar_ingresos()

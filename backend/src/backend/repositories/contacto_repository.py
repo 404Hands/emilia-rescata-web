@@ -1,19 +1,19 @@
 from ..database import conectar, filas
-from ..schemas.contacto_schema import Contacto
+from ..schemas.contacto_schema import Contacto, ContactoNuevo
 
 
 class ContactoRepositorio:
-    def guardarContacto(self, nuevo: Contacto):
-        datos = nuevo.model_dump(exclude={"id"})
+    def guardarContacto(self, nuevo: ContactoNuevo, usuario_id: int | None = None):
         with conectar() as cursor:
             cursor.execute(
                 """INSERT INTO dbo.Contactos
-                   (nombre, ciudad, correo, telefono, mensaje)
-                   OUTPUT INSERTED.id
-                   VALUES (?, ?, ?, ?, ?)""",
-                *datos.values(),
+                   (usuarioId, nombre, ciudad, correo, telefono, mensaje)
+                   OUTPUT INSERTED.*
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                usuario_id, nuevo.nombre, nuevo.ciudad, nuevo.correo,
+                nuevo.telefono, nuevo.mensaje,
             )
-            return Contacto(id=cursor.fetchone()[0], **datos)
+            return Contacto(**filas(cursor)[0])
 
     def mostrarContactos(self):
         with conectar() as cursor:

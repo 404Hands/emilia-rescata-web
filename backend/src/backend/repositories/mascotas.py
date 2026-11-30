@@ -54,6 +54,11 @@ class MascotaRepository:
             resultado = self._consultar(cursor, mascota_id)
             return resultado[0] if resultado else None
 
+    def existe(self, mascota_id: int) -> bool:
+        with conectar() as cursor:
+            cursor.execute("SELECT 1 FROM dbo.Mascotas WHERE id = ?", mascota_id)
+            return cursor.fetchone() is not None
+
     def _guardar_fotos(self, cursor, mascota_id: int, cambios: dict[int, FotoMascota | None]):
         for posicion, foto in cambios.items():
             cursor.execute(
@@ -67,13 +72,19 @@ class MascotaRepository:
                     mascota_id, posicion, foto.tipo, foto.contenido,
                 )
 
-    def add(self, datos: MascotaCreate, fotos: dict[int, FotoMascota]) -> Mascota:
+    def add(
+        self,
+        datos: MascotaCreate,
+        fotos: dict[int, FotoMascota],
+        publicado_por_id: int | None = None,
+    ) -> Mascota:
         columnas = ", ".join(COLUMNAS)
         parametros = ", ".join("?" for _ in COLUMNAS)
         with conectar() as cursor:
             cursor.execute(
-                f"INSERT INTO dbo.Mascotas ({columnas}) OUTPUT INSERTED.id VALUES ({parametros})",
-                *valores_ficha(datos),
+                f"INSERT INTO dbo.Mascotas ({columnas}, publicadoPorId) "
+                f"OUTPUT INSERTED.id VALUES ({parametros}, ?)",
+                *valores_ficha(datos), publicado_por_id,
             )
             mascota_id = cursor.fetchone()[0]
             self._guardar_fotos(cursor, mascota_id, fotos)

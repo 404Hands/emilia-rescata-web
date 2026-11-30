@@ -1,19 +1,23 @@
 from ..database import conectar, filas
-from ..schemas.solicitud_schema import Solicitud
+from ..schemas.solicitud_schema import Solicitud, SolicitudNueva
 
 
 class SolicitudRepositorio:
-    def guardarSolicitud(self, nuevo: Solicitud):
-        datos = nuevo.model_dump(exclude={"id"})
+    def guardarSolicitud(self, nuevo: SolicitudNueva, usuario_id: int | None = None):
         with conectar() as cursor:
             cursor.execute(
                 """INSERT INTO dbo.Solicitudes
-                   (nombre, celular, distrito, tipoVivienda, propiedadVivienda, hayNinos, otrasMascotas, motivo, tiempoDisponible, compromiso)
-                   OUTPUT INSERTED.id
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                *datos.values(),
+                   (mascotaId, usuarioId, nombre, celular, distrito, tipoVivienda,
+                    propiedadVivienda, hayNinos, otrasMascotas, motivo,
+                    tiempoDisponible, compromiso)
+                   OUTPUT INSERTED.*
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                nuevo.mascotaId, usuario_id, nuevo.nombre, nuevo.celular,
+                nuevo.distrito, nuevo.tipoVivienda, nuevo.propiedadVivienda,
+                nuevo.hayNinos, nuevo.otrasMascotas, nuevo.motivo,
+                nuevo.tiempoDisponible, nuevo.compromiso,
             )
-            return Solicitud(id=cursor.fetchone()[0], **datos)
+            return Solicitud(**filas(cursor)[0])
 
     def mostrarSolicitudes(self):
         with conectar() as cursor:

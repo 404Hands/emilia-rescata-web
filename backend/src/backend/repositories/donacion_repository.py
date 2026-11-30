@@ -5,18 +5,20 @@ from ..schemas.donacion import Donacion, DonacionNueva, DonacionActualizar
 
 
 class DonacionRepositorio:
-    def guardarDonacion(self, nuevo: DonacionNueva):
-        datos = nuevo.model_dump(exclude={"id"})
-        datos.update(fecha=datetime.now(), estado="Pendiente")
+    def guardarDonacion(self, nuevo: DonacionNueva, usuario_id: int | None = None):
         with conectar() as cursor:
             cursor.execute(
                 """INSERT INTO dbo.Donaciones
-                   (monto, metodoPago, nombre, apellidos, correo, telefono, direccion, ciudad, provincia, codigoPostal, fecha, estado)
-                   OUTPUT INSERTED.id
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                *datos.values(),
+                   (usuarioId, monto, metodoPago, nombre, apellidos, correo, telefono,
+                    direccion, ciudad, provincia, codigoPostal, fecha, estado)
+                   OUTPUT INSERTED.*
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                usuario_id, nuevo.monto, nuevo.metodoPago, nuevo.nombre,
+                nuevo.apellidos, nuevo.correo, nuevo.telefono, nuevo.direccion,
+                nuevo.ciudad, nuevo.provincia, nuevo.codigoPostal,
+                datetime.now(), "Pendiente",
             )
-            return Donacion(id=cursor.fetchone()[0], **datos)
+            return Donacion(**filas(cursor)[0])
 
     def mostrarDonaciones(self):
         with conectar() as cursor:
