@@ -1,5 +1,4 @@
 from typing import Literal
-from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -20,6 +19,7 @@ class MascotaBase(BaseModel):
 
     nombre: str = Field(min_length=1)
     raza: str = Field(min_length=1)
+    especie: str = Field(default="Perro", min_length=1, max_length=50)
     edad: int = Field(ge=0)
 
     sexo: Literal["", "macho", "hembra"] = ""
@@ -43,5 +43,5 @@ class MascotaUpdate(MascotaBase):
 class Mascota(MascotaBase):
     """Ficha registrada con su identificador y las rutas de sus fotos."""
 
-    id: UUID
+    id: int = Field(gt=0)
     fotos: dict[int, str] = Field(default_factory=dict)
