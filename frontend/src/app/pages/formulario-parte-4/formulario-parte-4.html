@@ -7,6 +7,13 @@
 
                     <img src="/assets/FORMULARIO-HUELLITA.png" alt="Patita" class="patita">
 
+                    @if (mascotaNombre(); as nombre) {
+                        <div class="mascota-seleccionada">
+                            <i class="bi bi-heart-fill" aria-hidden="true"></i>
+                            <span>Estás adoptando a <strong>{{ nombre }}</strong></span>
+                        </div>
+                    }
+
                     <h3>¡Solicitud enviada con éxito!</h3>
 
                     <p class="texto-exito">

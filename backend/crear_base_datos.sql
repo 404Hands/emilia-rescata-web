@@ -116,7 +116,8 @@ CREATE TABLE dbo.Solicitudes (
     otrasMascotas nvarchar(max) NOT NULL,
     motivo nvarchar(max) NOT NULL,
     tiempoDisponible nvarchar(max) NOT NULL,
-    compromiso bit NOT NULL CHECK (compromiso = 1)
+    compromiso nvarchar(3) NOT NULL CONSTRAINT CK_Solicitudes_compromiso
+        CHECK (compromiso = N'Sí')
 );
 
 IF OBJECT_ID(N'dbo.Donaciones', N'U') IS NULL
@@ -159,6 +160,50 @@ IF COL_LENGTH(N'dbo.Contactos', N'usuarioId') IS NULL
 
 IF COL_LENGTH(N'dbo.Ingresos', N'usuarioId') IS NULL
     ALTER TABLE dbo.Ingresos ADD usuarioId int NULL;
+
+/* ------------------------------------------------------------------
+   Migración: compromiso pasa de bit (1/0) a texto (N'Sí').
+   Conserva las solicitudes existentes.
+   ------------------------------------------------------------------ */
+
+IF EXISTS (
+    SELECT 1
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = N'dbo'
+      AND TABLE_NAME = N'Solicitudes'
+      AND COLUMN_NAME = N'compromiso'
+      AND DATA_TYPE = N'bit'
+)
+BEGIN
+    DECLARE @restriccionCompromiso sysname;
+    DECLARE @sqlCompromiso nvarchar(max);
+
+    SELECT @restriccionCompromiso = cc.name
+    FROM sys.check_constraints AS cc
+    WHERE cc.parent_object_id = OBJECT_ID(N'dbo.Solicitudes')
+      AND cc.definition LIKE N'%compromiso%';
+
+    IF @restriccionCompromiso IS NOT NULL
+    BEGIN
+        SET @sqlCompromiso = N'ALTER TABLE dbo.Solicitudes DROP CONSTRAINT '
+            + QUOTENAME(@restriccionCompromiso);
+        EXEC sp_executesql @sqlCompromiso;
+    END;
+
+    ALTER TABLE dbo.Solicitudes ADD compromisoTexto nvarchar(3) NULL;
+
+    EXEC sp_executesql N'UPDATE dbo.Solicitudes
+        SET compromisoTexto = CASE WHEN compromiso = 1 THEN N''Sí'' ELSE N''No'' END;';
+
+    EXEC sp_executesql N'ALTER TABLE dbo.Solicitudes DROP COLUMN compromiso;';
+
+    EXEC sp_executesql N'EXEC sp_rename N''dbo.Solicitudes.compromisoTexto'', N''compromiso'', N''COLUMN'';';
+
+    EXEC sp_executesql N'ALTER TABLE dbo.Solicitudes ALTER COLUMN compromiso nvarchar(3) NOT NULL;';
+
+    EXEC sp_executesql N'ALTER TABLE dbo.Solicitudes ADD CONSTRAINT CK_Solicitudes_compromiso
+        CHECK (compromiso = N''Sí'');';
+END;
 
 /* ------------------------------------------------------------------
    Relaciones con sentido de negocio

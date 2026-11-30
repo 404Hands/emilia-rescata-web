@@ -15,6 +15,8 @@ export class FormularioParte2 {
   private router = inject(Router);
 
   intentoEnvio = signal(false);
+  readonly mascotaNombre =
+    this.solicitudFormularioService.mascotaNombre.asReadonly();
 
   solicitudModelo = signal<SolicitudFormulario>({ ...this.solicitudFormularioService.datos() });
 
