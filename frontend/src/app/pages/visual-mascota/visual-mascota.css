@@ -13,6 +13,7 @@
 
   position: relative; /* NUEVO */
   overflow: hidden; /* NUEVO */
+  min-height: 70vh;
   padding: clamp(16px, 4vw, 52px);
   background: linear-gradient(to bottom, #fff, var(--fondo-degradado)); /* NUEVO */
   color: var(--texto);

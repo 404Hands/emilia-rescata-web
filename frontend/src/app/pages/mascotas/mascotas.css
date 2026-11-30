@@ -6,6 +6,98 @@
     --color-boton-mascotas-hover: #3D2F2C;
 }
 
+main{
+    min-height: 70vh;
+}
+
+.dialogo-eliminar{
+    width: min(92vw, 430px);
+    padding: 0;
+    border: 2px solid var(--color-borde-tarjeta);
+    border-radius: 14px;
+    background-color: #ffffff;
+    color: #251f25;
+    box-shadow: 0 18px 50px rgba(103, 5, 2, 0.28);
+}
+
+.dialogo-eliminar::backdrop{
+    background-color: rgba(60, 49, 49, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.dialogo-contenido{
+    padding: 24px;
+    text-align: center;
+}
+
+.dialogo-eliminar h2{
+    margin-bottom: 10px;
+    color: var(--color-nombre-mascota);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.dialogo-eliminar p{
+    margin-bottom: 22px;
+    font-size: 1rem;
+}
+
+.dialogo-eliminar p strong{
+    color: var(--color-nombre-mascota);
+}
+
+.acciones-dialogo{
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.boton-cancelar,
+.boton-confirmar{
+    min-height: 44px;
+    padding: 8px 20px;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s;
+}
+
+.boton-cancelar{
+    border: 1px solid var(--color-borde-tarjeta);
+    background-color: #ffffff;
+    color: var(--color-boton-mascotas);
+}
+
+.boton-cancelar:hover{
+    background-color: var(--color-fondo-estadisticas);
+    transform: scale(1.04);
+}
+
+.boton-confirmar{
+    border: 1px solid var(--color-nombre-mascota);
+    background-color: var(--color-nombre-mascota);
+    color: #ffffff;
+}
+
+.boton-confirmar:hover{
+    background-color: #8b1a0a;
+    border-color: #8b1a0a;
+    transform: scale(1.04);
+}
+
+.boton-cancelar:focus-visible,
+.boton-confirmar:focus-visible{
+    outline: 3px solid var(--color-nombre-mascota);
+    outline-offset: 2px;
+}
+
+.boton-cancelar:disabled,
+.boton-confirmar:disabled{
+    opacity: 0.65;
+    cursor: wait;
+    transform: none;
+}
+
 .estadisticas{
     background-color: var(--color-fondo-estadisticas);
     padding: 25px 0 10px 0;
@@ -40,10 +132,51 @@
 }
 
 .tarjeta{
+    position: relative;
     border: 2px solid var(--color-borde-tarjeta);
     border-radius: 8px;
     padding: 10px;
     text-align: center;
+}
+
+.boton-eliminar{
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid var(--color-borde-tarjeta);
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #b00020;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.boton-eliminar:hover{
+    background-color: #b00020;
+    color: #ffffff;
+    transform: scale(1.1);
+}
+
+.boton-eliminar:focus-visible{
+    outline: 3px solid var(--color-nombre-mascota);
+    outline-offset: 2px;
+}
+
+.boton-eliminar:disabled{
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
 }
 
 .carrusel{

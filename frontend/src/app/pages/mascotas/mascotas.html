@@ -46,6 +46,19 @@
         @for (mascota of visibles(); track mascota.id) {
         <div class="col-6 col-md-3 mb-4">
           <div class="tarjeta">
+            @if (modoAdmin) {
+              <button
+                type="button"
+                class="boton-eliminar"
+                (click)="pedirConfirmacion(mascota)"
+                [disabled]="eliminando() !== null"
+                [attr.aria-label]="'Eliminar a ' + mascota.nombre"
+                [title]="'Eliminar a ' + mascota.nombre"
+              >
+                <span aria-hidden="true">{{ eliminando() === mascota.id ? '…' : '×' }}</span>
+              </button>
+            }
+
             <div
               class="carrusel"
               (touchstart)="iniciarToque($event)"
@@ -126,3 +139,44 @@
     </div>
   </section>
 </main>
+
+<dialog
+  #dialogoEliminar
+  class="dialogo-eliminar"
+  aria-labelledby="titulo-confirmar-eliminar"
+  aria-describedby="texto-confirmar-eliminar"
+  (cancel)="alCancelarDialogo($event)"
+  (close)="mascotaPendiente.set(null)"
+  (click)="alClicDialogo($event)"
+>
+  @if (mascotaPendiente(); as mascota) {
+    <div class="dialogo-contenido">
+      <h2 id="titulo-confirmar-eliminar">Confirmar eliminación</h2>
+
+      <p id="texto-confirmar-eliminar">
+        ¿Seguro que quieres eliminar a <strong>{{ mascota.nombre }}</strong>?
+        Esta acción no se puede deshacer.
+      </p>
+
+      <div class="acciones-dialogo">
+        <button
+          type="button"
+          class="boton-cancelar"
+          (click)="cerrarDialogo()"
+          [disabled]="eliminando() !== null"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="button"
+          class="boton-confirmar"
+          (click)="confirmarEliminacion()"
+          [disabled]="eliminando() !== null"
+        >
+          {{ eliminando() !== null ? 'Eliminando...' : 'Sí, eliminar' }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

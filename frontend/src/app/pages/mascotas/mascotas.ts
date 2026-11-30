@@ -1,5 +1,13 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  OnInit,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import type { Mascota, RasgosMascota } from '../../interfaces/mascota';
 import { MascotaService } from '../../services/mascota';
@@ -13,8 +21,14 @@ import { mensajeDeError } from '../../services/http-error';
 })
 export class Mascotas implements OnInit {
   readonly mascotaService = inject(MascotaService);
+  readonly modoAdmin = inject(ActivatedRoute).snapshot.data['modoAdmin'] === true;
   readonly verMas = signal(false);
   readonly error = signal('');
+  readonly eliminando = signal<number | null>(null);
+  readonly mascotaPendiente = signal<Mascota | null>(null);
+
+  private readonly dialogoEliminar =
+    viewChild<ElementRef<HTMLDialogElement>>('dialogoEliminar');
   readonly tamanos = { '': 'Sin indicar', pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' };
   readonly sexos = { '': 'Sin indicar', macho: 'Macho', hembra: 'Hembra' };
   readonly indiceFoto = signal<Record<number, number>>({});
@@ -45,6 +59,64 @@ export class Mascotas implements OnInit {
       },
       error: error => {
         this.error.set(mensajeDeError(error));
+      },
+    });
+  }
+
+  pedirConfirmacion(mascota: Mascota): void {
+    if (this.eliminando() !== null) {
+      return;
+    }
+
+    this.mascotaPendiente.set(mascota);
+
+    const dialogo = this.dialogoEliminar()?.nativeElement;
+    if (dialogo && !dialogo.open) {
+      dialogo.showModal();
+    }
+  }
+
+  alCancelarDialogo(evento: Event): void {
+    if (this.eliminando() !== null) {
+      evento.preventDefault();
+    }
+  }
+
+  alClicDialogo(evento: MouseEvent): void {
+    if (evento.target === evento.currentTarget && this.eliminando() === null) {
+      this.cerrarDialogo();
+    }
+  }
+
+  cerrarDialogo(): void {
+    const dialogo = this.dialogoEliminar()?.nativeElement;
+
+    if (dialogo?.open) {
+      dialogo.close();
+    }
+
+    this.mascotaPendiente.set(null);
+  }
+
+  confirmarEliminacion(): void {
+    const mascota = this.mascotaPendiente();
+
+    if (!mascota || this.eliminando() !== null) {
+      return;
+    }
+
+    this.eliminando.set(mascota.id);
+    this.error.set('');
+
+    this.mascotaService.eliminar(mascota.id).subscribe({
+      next: () => {
+        this.eliminando.set(null);
+        this.cerrarDialogo();
+      },
+      error: error => {
+        this.eliminando.set(null);
+        this.error.set(mensajeDeError(error));
+        this.cerrarDialogo();
       },
     });
   }
