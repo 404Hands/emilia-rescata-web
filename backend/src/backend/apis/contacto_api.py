@@ -1,26 +1,39 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, HTTPException, status
-from .inicio_sesion_api import verificar_sesion
+
+from .inicio_sesion_api import verificar_sesion, verificar_sesion_opcional
 from ..services.contacto_services import ContactoServicio
-from ..schemas.contacto_schema import Contacto
+from ..schemas.contacto_schema import ContactoNuevo
 
 rutasContacto = APIRouter(prefix='/contactos', tags=['Contactos'])
 
-ContactoServicio = ContactoServicio()
+servicio = ContactoServicio()
+
 
 @rutasContacto.post('/')
-def guardarContacto(contactoNuevo: Contacto):
+def guardarContacto(
+    contactoNuevo: ContactoNuevo,
+    usuario_id: Annotated[int | None, Depends(verificar_sesion_opcional)],
+):
     try:
-        return ContactoServicio.guardarContacto(contactoNuevo)
+        return servicio.guardarContacto(contactoNuevo, usuario_id)
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )
+
 
 @rutasContacto.get('/', dependencies=[Depends(verificar_sesion)])
 def mostrarContactos():
-    return ContactoServicio.mostrarContactos()
+    return servicio.mostrarContactos()
+
 
 @rutasContacto.delete('/{id}', dependencies=[Depends(verificar_sesion)])
 def eliminarContacto(id: int):
     try:
-        return ContactoServicio.eliminarContacto(id)
+        return servicio.eliminarContacto(id)
     except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(e)
+        )

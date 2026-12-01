@@ -20,6 +20,16 @@ def verificar_sesion(
     return sesion
 
 
+def verificar_sesion_opcional(
+    credenciales: Annotated[HTTPAuthorizationCredentials | None, Depends(portador)],
+) -> int | None:
+    """Devuelve el usuario autenticado cuando el formulario se envía con sesión."""
+    if credenciales is None:
+        return None
+    sesion = servicio.verificarSesion(credenciales.credentials)
+    return sesion[1] if sesion else None
+
+
 @rutasInicioSesion.post("/", response_model=SesionRespuesta)
 def iniciarSesion(datos: InicioSesion):
     usuario = servicio.iniciarSesion(datos)

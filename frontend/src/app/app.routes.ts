@@ -55,7 +55,7 @@ export const routes: Routes = [
     children: [
       {path: 'admin/comida-recursos', component:ComidaRecursos},
       {path: 'admin/panel-general', component:VisualMascota},
-      {path: 'admin/mascotas', component:Mascotas},
+      {path: 'admin/mascotas', component:Mascotas, data: { modoAdmin: true }},
     ]
   },
 

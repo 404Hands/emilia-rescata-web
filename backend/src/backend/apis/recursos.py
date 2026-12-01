@@ -26,9 +26,14 @@ def listar_recursos(solo_faltantes: bool = False) -> list[Producto]:
     response_model=ProductoConIngreso,
     summary="Registrar llegada de comida o recursos",
 )
-def registrar_ingreso(datos: IngresoDatos) -> ProductoConIngreso:
+def registrar_ingreso(
+    datos: IngresoDatos,
+    sesion: Annotated[tuple[str, int], Depends(verificar_sesion)],
+) -> ProductoConIngreso:
     try:
-        return recurso_service.registrar_ingreso(datos.productoId, datos.cantidad, datos.unidad)
+        return recurso_service.registrar_ingreso(
+            datos.productoId, datos.cantidad, datos.unidad, sesion[1]
+        )
     except (IngresoInvalidoError, SaldoFueraDeRangoError) as exc:
         raise HTTPException(
             status_code=422,

@@ -21,6 +21,8 @@ export class FormularioParte3 {
   intentoEnvio = signal(false);
   enviando = signal(false);
   mensaje = signal('');
+  readonly mascotaNombre =
+    this.solicitudFormularioService.mascotaNombre.asReadonly();
 
   solicitudModelo = signal<SolicitudFormulario>({
     ...this.solicitudFormularioService.datos(),

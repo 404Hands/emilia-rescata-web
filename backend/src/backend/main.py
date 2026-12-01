@@ -1,9 +1,10 @@
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 
 
 from backend.apis.mascotas import router as mascotas_router
 from backend.apis.recursos import router as recursos_router
+from backend.database import conectar
 from backend.services.exceptions import FotoNotFoundError, MascotaNotFoundError
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -70,6 +71,24 @@ app.include_router(rutasInicioSesion, prefix='/api')
 )
 def inicio() -> dict[str, str]:
     return {"mensaje": "La API de Emilia Rescata está funcionando."}
+
+
+@app.get(
+    "/salud",
+    tags=["Estado de la API"],
+    summary="Comprobar la conexión con SQL Server",
+)
+def salud() -> dict[str, str]:
+    try:
+        with conectar() as cursor:
+            cursor.execute("SELECT 1")
+            cursor.fetchone()
+    except Exception as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No se pudo conectar a SQL Server.",
+        ) from error
+    return {"mensaje": "Conexión a SQL Server correcta."}
 
 
 @app.exception_handler(MascotaNotFoundError)

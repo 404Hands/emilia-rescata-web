@@ -61,7 +61,13 @@ describe('Mascotas', () => {
     expect(tarjeta.textContent).toContain('Desparasitado No');
     expect(tarjeta.textContent).toContain('Esterilizado Sí');
     expect(tarjeta.querySelector('img').src).toBe(`${url}/1/fotos/0`);
-    expect(tarjeta.querySelector('.datos-mascota a').href).toBe(`${url}/1/fotos/1`);
+
+    const puntos = tarjeta.querySelectorAll('.punto-carrusel');
+    expect(puntos.length).toBe(2);
+    (puntos[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(tarjeta.querySelector('img').src).toBe(`${url}/1/fotos/1`);
+
     http.verify();
   });
 });

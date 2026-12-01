@@ -14,11 +14,18 @@ def conectar():
     base = os.getenv("SQL_DATABASE", "EmiliaRescataWeb")
     driver = os.getenv("SQL_DRIVER", "ODBC Driver 18 for SQL Server")
     confiar = os.getenv("SQL_TRUST_SERVER_CERTIFICATE", "no")
-    conexion = pyodbc.connect(
-        f"DRIVER={{{driver}}};SERVER={servidor};DATABASE={base};"
-        f"Trusted_Connection=yes;Encrypt=yes;TrustServerCertificate={confiar};",
-        timeout=5,
-    )
+    cifrar = os.getenv("SQL_ENCRYPT", "yes")
+    try:
+        conexion = pyodbc.connect(
+            f"DRIVER={{{driver}}};SERVER={servidor};DATABASE={base};"
+            f"Trusted_Connection=yes;Encrypt={cifrar};TrustServerCertificate={confiar};",
+            timeout=5,
+        )
+    except pyodbc.Error as error:
+        raise RuntimeError(
+            "No se pudo conectar a SQL Server. Revisa backend/.env, "
+            "que la instancia esté activa y que el driver ODBC esté instalado."
+        ) from error
     try:
         yield conexion.cursor()
         conexion.commit()

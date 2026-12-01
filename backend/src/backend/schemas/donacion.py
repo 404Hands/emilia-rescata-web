@@ -19,6 +19,7 @@ class DonacionNueva(BaseModel):
 
 class Donacion(DonacionNueva):
     id: int
+    usuarioId: int | None = None
     fecha: datetime
     estado: EstadoDonacion = 'Pendiente'
 

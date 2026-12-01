@@ -50,11 +50,30 @@
                 algunos casos:
             </p>
 
-            <div class="text-center">
-                <video class="d-block w-100 rounded-4" autoplay loop muted playsinline>
+            <div class="contenedor-video">
+                <video
+                    #videoExitosas
+                    class="d-block w-100 rounded-4"
+                    controls
+                    preload="metadata"
+                    playsinline
+                    (play)="reproduciendo.set(true)"
+                >
                     <source src="/assets/ADOPCIONES_EXITOSAS_VIDEO.mp4" type="video/mp4">
                     Tu navegador no admite la reproducción de videos.
                 </video>
+
+                @if (!reproduciendo()) {
+                    <button
+                        type="button"
+                        class="boton-reproducir"
+                        (click)="reproducirVideo()"
+                        aria-label="Reproducir video de adopciones exitosas"
+                    >
+                        <span class="icono-reproducir" aria-hidden="true">▶</span>
+                        <span>Reproducir video</span>
+                    </button>
+                }
             </div>
         </div>
     </section>
